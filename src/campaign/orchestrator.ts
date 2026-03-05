@@ -1,6 +1,6 @@
 import { prisma } from "../db/prisma.js";
 import { config, log, randomDelay } from "../config.js";
-import { enviarTexto } from "../whatsapp/evolution.js";
+import { enviarTexto, verificarNumero } from "../whatsapp/evolution.js";
 import { enviarEmail } from "../email/resend.js";
 import {
   generarMensajeWhatsApp,
@@ -72,6 +72,21 @@ export async function ejecutarCampanaVertical(
   for (const prospect of prospects) {
     try {
       if (prospect.telefono) {
+        // Verificar si tiene WhatsApp antes de gastar en generar mensaje
+        const tieneWA = await verificarNumero(prospect.telefono);
+        if (!tieneWA) {
+          log("skip", `[${verticalId}] ${prospect.nombre}: sin WhatsApp, intentando email...`);
+          if (prospect.email) {
+            const { subject, body } = await generarMensajeEmail(buildProspectInfo(prospect), vertical);
+            const resultado = await enviarEmail({ to: prospect.email, subject, bodyText: body, nombreNegocio: prospect.nombre, ciudad: prospect.ciudad, vertical });
+            await guardarEnvio(prospect, "email", body, resultado.ok, resultado.emailId, resultado.error);
+            emailsEnviados++;
+          } else {
+            await prisma.prospect.update({ where: { id: prospect.id }, data: { estado: "rebotado", notas: "Sin WhatsApp ni email" } });
+          }
+          continue;
+        }
+
         const mensaje = await generarMensajeWhatsApp(
           buildProspectInfo(prospect),
           vertical
