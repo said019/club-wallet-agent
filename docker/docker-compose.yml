@@ -1,0 +1,91 @@
+# ═══════════════════════════════════════════════════════════════
+# FISIOALL AGENT — Docker Compose
+# ═══════════════════════════════════════════════════════════════
+# Levanta: Evolution API v2 (WhatsApp) + Redis + PostgreSQL
+#
+# Uso:
+#   docker compose up -d          → levantar todo
+#   docker compose logs -f evo    → ver logs de Evolution
+#   docker compose down           → apagar todo
+
+services:
+  # ── Evolution API (WhatsApp) ──
+  evo:
+    container_name: fisioall-evolution
+    image: atendai/evolution-api:v2.2.3
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # Auth
+      - AUTHENTICATION_API_KEY=${EVOLUTION_API_KEY:-fisioall_evo_key_change_me}
+      # Database
+      - DATABASE_PROVIDER=postgresql
+      - DATABASE_CONNECTION_URI=postgresql://fisioall:fisioall_pass@db:5432/evolution
+      # Cache
+      - CACHE_REDIS_ENABLED=true
+      - CACHE_REDIS_URI=redis://redis:6379
+      - CACHE_REDIS_PREFIX_KEY=evo
+      # Logs
+      - LOG_LEVEL=WARN
+      - DEL_INSTANCE=false
+      # CORS
+      - CORS_ORIGIN=*
+    volumes:
+      - evo_instances:/evolution/instances
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - fisioall-net
+
+  # ── PostgreSQL (para Evolution + Agent) ──
+  db:
+    container_name: fisioall-postgres
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: fisioall
+      POSTGRES_PASSWORD: fisioall_pass
+      POSTGRES_DB: evolution
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Crear DB del agente automáticamente
+      - ./init-db.sql:/docker-entrypoint-initdb.d/01-init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fisioall"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - fisioall-net
+
+  # ── Redis (cache para Evolution + BullMQ) ──
+  redis:
+    container_name: fisioall-redis
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - fisioall-net
+
+volumes:
+  pgdata:
+  redisdata:
+  evo_instances:
+
+networks:
+  fisioall-net:
+    driver: bridge

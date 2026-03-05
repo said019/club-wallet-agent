@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Prospect {
+  id                String    @id @default(uuid())
+  placeId           String    @unique @map("place_id")
+
+  // VERTICAL
+  vertical          String    // "fisio", "spa", "unas", "barberia", etc.
+
+  // Datos del negocio
+  nombre            String
+  direccion         String
+  telefono          String?
+  email             String?
+  website           String?
+  rating            Float?    @default(0)
+  totalReviews      Int?      @default(0) @map("total_reviews")
+  lat               Float?
+  lng               Float?
+  ciudad            String
+  estado_geo        String?   @map("estado_geo")
+  categorias        String    @default("[]") // JSON string array
+
+  // Funnel
+  estado            String    @default("nuevo")
+  canal             String?   // "whatsapp" | "email"
+  score             Int?      @default(0)
+
+  // Mensajeria
+  mensajeEnviado    String?   @map("mensaje_enviado")
+  fechaContacto     DateTime? @map("fecha_contacto")
+  ultimaRespuesta   String?   @map("ultima_respuesta")
+  fechaRespuesta    DateTime? @map("fecha_respuesta")
+  followUps         Int       @default(0) @map("follow_ups")
+  ultimoFollowUp    DateTime? @map("ultimo_follow_up")
+
+  // Metadata
+  notas             String?
+  campanaId         String?   @map("campana_id")
+  campana           Campana?  @relation(fields: [campanaId], references: [id])
+
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  mensajes          Mensaje[]
+
+  @@index([vertical])
+  @@index([ciudad])
+  @@index([estado])
+  @@index([fechaContacto])
+  @@map("prospects")
+}
+
+model Mensaje {
+  id                String    @id @default(uuid())
+  prospectId        String    @map("prospect_id")
+  prospect          Prospect  @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  canal             String    // "whatsapp" | "email"
+  direccion         String    @default("salida")
+  contenido         String
+  tipo              String    @default("texto")
+
+  enviado           Boolean   @default(false)
+  enviadoAt         DateTime? @map("enviado_at")
+  entregado         Boolean   @default(false)
+  leido             Boolean   @default(false)
+  error             String?
+
+  externalId        String?   @map("external_id")
+  metadata          String    @default("{}") // JSON string
+
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  @@index([prospectId])
+  @@index([canal])
+  @@index([createdAt])
+  @@map("mensajes")
+}
+
+model Campana {
+  id                String    @id @default(uuid())
+  nombre            String
+
+  // VERTICAL
+  vertical          String
+
+  descripcion       String?
+  estado            String    @default("activa") // activa | pausada | completada
+
+  ciudades          String    @default("[]") // JSON string array
+  queries           String    @default("[]") // JSON string array
+  canalPrimario     String    @default("whatsapp") @map("canal_primario")
+  maxPorDia         Int       @default(30) @map("max_por_dia")
+
+  totalScrapeados   Int       @default(0) @map("total_scrapeados")
+  totalContactados  Int       @default(0) @map("total_contactados")
+  totalRespondieron Int       @default(0) @map("total_respondieron")
+  totalConvertidos  Int       @default(0) @map("total_convertidos")
+
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  prospects         Prospect[]
+
+  @@index([vertical])
+  @@map("campanas")
+}
+
+model LogEjecucion {
+  id                String    @id @default(uuid())
+  tipo              String
+  vertical          String?
+  ciudad            String?
+  detalle           String
+  prospectsNuevos   Int?      @default(0) @map("prospects_nuevos")
+  mensajesEnviados  Int?      @default(0) @map("mensajes_enviados")
+  errores           Int?      @default(0)
+  duracionMs        Int?      @map("duracion_ms")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  @@index([tipo])
+  @@index([vertical])
+  @@index([createdAt])
+  @@map("log_ejecuciones")
+}

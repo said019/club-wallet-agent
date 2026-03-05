@@ -1,0 +1,48 @@
+{
+  "name": "fisioall-agent",
+  "version": "1.0.0",
+  "description": "Agente IA de prospección para FisioAll — Scraper Google Maps + WhatsApp (Evolution API) + Email (Resend) + Claude AI",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "npx prisma generate && tsc",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "cli": "tsx src/scripts/cli.ts",
+    "scrape": "tsx src/scripts/cli.ts scrape",
+    "campaign": "tsx src/scripts/cli.ts campaign",
+    "followup": "tsx src/scripts/cli.ts followup",
+    "stats": "tsx src/scripts/cli.ts stats",
+    "list": "tsx src/scripts/cli.ts list",
+    "setup:evolution": "tsx src/scripts/setup-evolution.ts",
+    "db:push": "npx prisma db push",
+    "db:generate": "npx prisma generate",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:studio": "npx prisma studio"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@prisma/client": "^5.22.0",
+    "axios": "^1.7.9",
+    "better-sqlite3": "^12.6.2",
+    "bullmq": "^5.34.0",
+    "chalk": "^5.3.0",
+    "cheerio": "^1.0.0",
+    "dotenv": "^16.4.7",
+    "ioredis": "^5.4.2",
+    "node-cron": "^3.0.3",
+    "ora": "^8.1.1",
+    "resend": "^4.1.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.10.0",
+    "@types/node-cron": "^3.0.11",
+    "prisma": "^5.22.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
