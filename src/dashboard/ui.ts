@@ -305,7 +305,7 @@ export function getDashboardHTML(): string {
       <div class="card-title">Vincular WhatsApp</div>
       <div id="wa-qr-container" style="padding:20px;">
         <p style="color:var(--text2);font-size:14px;margin-bottom:16px;">Conecta el WhatsApp de tu negocio para enviar y recibir mensajes automaticamente.</p>
-        <button class="nav-tab" id="wa-connect-btn" onclick="connectWhatsApp()" style="background:var(--green);color:white;font-size:14px;padding:10px 24px;">
+        <button id="wa-connect-btn" onclick="connectWhatsApp()" style="background:var(--green);color:white;font-size:14px;padding:10px 24px;border:none;border-radius:8px;cursor:pointer;">
           Conectar WhatsApp
         </button>
         <div id="wa-qr-display" style="margin-top:20px;"></div>
@@ -400,7 +400,10 @@ document.querySelectorAll('.nav-tab').forEach(tab => {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     tab.classList.add('active');
     const page = tab.dataset.page;
-    document.getElementById('page-' + page).classList.add('active');
+    if (!page) return;
+    const pageEl = document.getElementById('page-' + page);
+    if (!pageEl) return;
+    pageEl.classList.add('active');
     currentPage = page;
     loadPage(page);
   });

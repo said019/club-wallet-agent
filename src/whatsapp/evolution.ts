@@ -52,11 +52,13 @@ export async function crearInstancia(): Promise<{
     };
   } catch (err: any) {
     // Si ya existe, intentar obtener QR
-    if (err.response?.status === 409) {
+    if (err.response?.status === 409 || err.response?.status === 403) {
       log("ℹ️", "Instancia ya existe, obteniendo QR...");
       return await obtenerQR();
     }
-    throw err;
+    const msg = err.response?.data?.message || err.response?.data?.error || err.message;
+    log("❌", `Error creando instancia: ${msg}`);
+    throw new Error(`Evolution API: ${msg}`);
   }
 }
 
