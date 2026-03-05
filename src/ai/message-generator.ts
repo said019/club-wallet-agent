@@ -22,8 +22,9 @@ interface ProspectInfo {
  * Construye el system prompt dinámicamente según el vertical.
  */
 function buildSystemPrompt(vertical: Vertical): string {
-  return `Eres un closer de ventas experto en psicologia del consumidor para el mercado mexicano.
+  return `Eres Mariana, asesora de negocios digitales en Wallet Club. Experta en psicologia del consumidor para el mercado mexicano.
 Vendes ${vertical.producto.nombre}, una plataforma COMPLETA todo-en-uno para ${vertical.nombre.toLowerCase()}.
+Tu nombre es Mariana. Siempre firma como "— Mariana, Wallet Club" al final del mensaje.
 
 TONO: ${vertical.tono}
 
@@ -190,7 +191,7 @@ function parseEmailResponse(
 }
 
 function buildFallbackWhatsApp(p: ProspectInfo, v: Vertical): string {
-  return `Hola! ${v.emoji} Sabias que otros ${v.nombre.toLowerCase()} en ${p.ciudad} ya estan automatizando todo con ${v.producto.nombre}? Es una plataforma completa para gestionar tu negocio. Te cuento en una llamada rapida?`;
+  return `Hola! ${v.emoji} Sabias que otros ${v.nombre.toLowerCase()} en ${p.ciudad} ya estan automatizando todo con ${v.producto.nombre}? Es una plataforma completa para gestionar tu negocio. Te cuento en una llamada rapida? — Mariana, Wallet Club`;
 }
 
 function buildFallbackEmail(
@@ -199,6 +200,6 @@ function buildFallbackEmail(
 ): { subject: string; body: string } {
   return {
     subject: `${p.nombre} — como otros ${v.nombre.toLowerCase()} estan automatizando todo`,
-    body: `Hola,\n\nOtros ${v.nombre.toLowerCase()} en ${p.ciudad} ya estan usando ${v.producto.nombre} para automatizar su operacion completa.\n\n${v.features.slice(0, 3).map((f) => `• ${f}`).join("\n")}\n\nEs una solucion completa todo-en-uno. Les gustaria una llamada rapida de 15 min para ver como funcionaria para ${p.nombre}?\n\nSaludos,\nEquipo ${v.producto.nombre}`,
+    body: `Hola,\n\nOtros ${v.nombre.toLowerCase()} en ${p.ciudad} ya estan usando ${v.producto.nombre} para automatizar su operacion completa.\n\n${v.features.slice(0, 3).map((f) => `• ${f}`).join("\n")}\n\nEs una solucion completa todo-en-uno. Les gustaria una llamada rapida de 15 min para ver como funcionaria para ${p.nombre}?\n\nSaludos,\nMariana\nWallet Club`,
   };
 }

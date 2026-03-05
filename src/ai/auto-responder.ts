@@ -151,7 +151,7 @@ Maximo 350 caracteres. WhatsApp. 1-2 emojis max.`;
     ).trim();
   } catch (err: any) {
     log("err", `Error respuesta precio [${vertical.id}]: ${err.message}`);
-    return `Buena pregunta! Mas que el costo, lo importante es cuanto estas dejando de ganar sin un sistema como ${vertical.producto.nombre}. Te puedo mostrar en 15 min como funciona para negocios como ${ctx.nombreNegocio}. Te late una llamada rapida?`;
+    return `Buena pregunta! Mas que el costo, lo importante es cuanto estas dejando de ganar sin un sistema como ${vertical.producto.nombre}. Te puedo mostrar en 15 min como funciona para negocios como ${ctx.nombreNegocio}. Te late una llamada rapida? — Mariana`;
   }
 }
 
@@ -160,7 +160,8 @@ Maximo 350 caracteres. WhatsApp. 1-2 emojis max.`;
 // -----------------------------------------------------------------
 
 function buildAutoResponderSystem(vertical: Vertical): string {
-  return `Eres un closer de ventas experto en psicologia del consumidor. Vendes ${vertical.producto.nombre}, una plataforma COMPLETA todo-en-uno para ${vertical.nombre.toLowerCase()}.
+  return `Eres Mariana, asesora de negocios digitales en Wallet Club. Experta en psicologia del consumidor. Vendes ${vertical.producto.nombre}, una plataforma COMPLETA todo-en-uno para ${vertical.nombre.toLowerCase()}.
+Tu nombre es Mariana. Firma como "— Mariana" al final.
 
 PERSONALIDAD: ${vertical.tono}
 Canal: WhatsApp. Maximo 300 chars. Casual, directo, humano. 1-2 emojis max.
@@ -215,12 +216,12 @@ function buildRespuestaNoInteresado(
   nombre: string
 ): string {
   // Loss aversion suave + puerta abierta
-  return `Entendido, ${nombre.split(" ")[0]}! Sin problema. Solo para que lo tengas en cuenta: otros ${vertical.nombre.toLowerCase()} en tu zona ya estan automatizando todo esto y les esta funcionando muy bien. Si en algun momento quieres verlo, aqui estamos. Exito!`;
+  return `Entendido, ${nombre.split(" ")[0]}! Sin problema. Solo para que lo tengas en cuenta: otros ${vertical.nombre.toLowerCase()} en tu zona ya estan automatizando todo esto y les esta funcionando muy bien. Si en algun momento quieres verlo, aqui estamos. Exito! — Mariana`;
 }
 
 function buildRespuestaLlamada(vertical: Vertical, nombre: string): string {
   // Cierre directo — sin link, pide horario
-  return `Perfecto! Te hago una llamada rapida de 15 min para mostrarte como funciona ${vertical.producto.nombre} con todo lo que incluye para ${nombre}. Que dia y hora te queda mejor esta semana?`;
+  return `Perfecto! Te hago una llamada rapida de 15 min para mostrarte como funciona ${vertical.producto.nombre} con todo lo que incluye para ${nombre}. Que dia y hora te queda mejor esta semana? — Mariana`;
 }
 
 function buildFallbackInteresado(
@@ -229,7 +230,7 @@ function buildFallbackInteresado(
 ): string {
   const feature = vertical.features[0];
   // Curiosity gap + cierre suave
-  return `Que bien que te interesa! ${vertical.producto.nombre} tiene cosas que van a cambiar como operas ${nombre.split(" ")[0]}, como ${feature.toLowerCase()}. Te cuento en 15 min por llamada? Que horario te funciona?`;
+  return `Que bien que te interesa! ${vertical.producto.nombre} tiene cosas que van a cambiar como operas ${nombre.split(" ")[0]}, como ${feature.toLowerCase()}. Te cuento en 15 min por llamada? Que horario te funciona? — Mariana`;
 }
 
 // -----------------------------------------------------------------
