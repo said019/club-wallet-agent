@@ -125,6 +125,26 @@ export function getDashboardHTML(): string {
   }
   .filter-select:focus, .filter-input:focus { border-color:var(--blue); }
 
+  /* ACTIONS */
+  .action-group { display:flex; align-items:center; gap:6px; }
+  .action-btn {
+    display:inline-flex; align-items:center; justify-content:center;
+    padding:4px 10px; border-radius:6px; border:1px solid var(--border);
+    background:var(--bg3); color:var(--text); cursor:pointer;
+    font-size:11px; font-weight:700; text-decoration:none;
+  }
+  .action-btn:hover { filter:brightness(1.08); }
+  .action-btn.whatsapp {
+    background:rgba(34,197,94,.15);
+    border-color:rgba(34,197,94,.45);
+    color:#86efac;
+  }
+  .action-btn:disabled {
+    opacity:.45;
+    cursor:not-allowed;
+    filter:none;
+  }
+
   /* CHART (simple CSS) */
   .chart { display:flex; align-items:flex-end; gap:4px; height:120px; padding-top:8px; }
   .chart-bar-group { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; height:100%; justify-content:flex-end; }
@@ -569,7 +589,7 @@ async function loadProspects(page) {
   const data = await api('prospects?' + params.toString());
 
   document.getElementById('prospects-table').innerHTML =
-    '<table><thead><tr><th>Nombre</th><th>Vertical</th><th>Ciudad</th><th>Estado</th><th>Score</th><th>Tel</th><th>Email</th><th>Rating</th><th>Canal</th><th>Follow-ups</th><th>Chat</th></tr></thead><tbody>' +
+    '<table><thead><tr><th>Nombre</th><th>Vertical</th><th>Ciudad</th><th>Estado</th><th>Score</th><th>Tel</th><th>Email</th><th>Rating</th><th>Canal</th><th>Follow-ups</th><th>Acciones</th></tr></thead><tbody>' +
     data.prospects.map(p =>
       '<tr>' +
       '<td><strong>' + p.nombre + '</strong></td>' +
@@ -582,7 +602,12 @@ async function loadProspects(page) {
       '<td>' + (p.rating ? p.rating.toFixed(1) : '-') + '</td>' +
       '<td>' + (p.canal || '-') + '</td>' +
       '<td>' + p.followUps + '</td>' +
-      '<td><button class="nav-tab" style="font-size:11px;padding:2px 8px;" onclick="openChat(\\''+p.id+'\\',\\''+p.nombre.replace(/'/g,'')+' ('+p.ciudad+')'+'\\')">Ver</button></td>' +
+      '<td><div class="action-group">' +
+      (p.telefono
+        ? '<button class="action-btn whatsapp" onclick="openWhatsAppConversation(\\'' + p.telefono + '\\')">WhatsApp</button>'
+        : '<button class="action-btn whatsapp" disabled>Sin tel</button>') +
+      '<button class="action-btn" onclick="openChat(\\'' + p.id + '\\',\\'' + p.nombre.replace(/'/g,'') + ' (' + p.ciudad + ')' + '\\')">Ver chat</button>' +
+      '</div></td>' +
       '</tr>'
     ).join('') + '</tbody></table>';
 
@@ -616,6 +641,25 @@ function closeModal() {
   document.getElementById('modal-chat').classList.remove('open');
 }
 document.getElementById('modal-chat').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+
+function normalizeWhatsAppPhone(telefono) {
+  let numero = (telefono || '').replace(/[^0-9]/g, '');
+  if (!numero) return '';
+  if (numero.startsWith('521') && numero.length === 13) return '52' + numero.slice(3);
+  if (numero.startsWith('52') && numero.length >= 12) return numero;
+  if (numero.startsWith('1') && numero.length === 11) numero = numero.slice(1);
+  if (numero.length === 10) return '52' + numero;
+  return numero;
+}
+
+function openWhatsAppConversation(telefono) {
+  const numero = normalizeWhatsAppPhone(telefono);
+  if (!numero) {
+    alert('Este prospecto no tiene un telefono valido.');
+    return;
+  }
+  window.open('https://wa.me/' + numero, '_blank', 'noopener,noreferrer');
+}
 
 // -----------------------------------------------------------------
 // ACTIVIDAD
